@@ -1,0 +1,58 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Research notes | justahumanlovere</title>
+<style>
+* { box-sizing: border-box }
+body { background: #f7f5ee; color: #202b28; font: 1.08rem/1.55 "Source Sans 3",system-ui,sans-serif; margin: auto; max-width: 56rem; padding: 8vh clamp(1.25rem,5vw,4rem) }
+header { border-bottom: 2px solid #284e43; margin-bottom: 2rem }
+a { color: #205446; text-underline-offset: .18em }
+a:focus-visible { outline: 3px solid #b05c24; outline-offset: 4px }
+h1,h2 { font-family: "Source Serif 4",Georgia,serif; line-height: 1.12 }
+h1 { font-size: clamp(2.8rem,8vw,5.5rem); margin: .4em 0 }
+h2 { font-size: clamp(1.5rem,4vw,2.15rem); margin: 0 }
+article { padding: 1.4rem 0; border-bottom: 1px solid #b6c2b9 }
+p { max-width: 60ch; margin: .75em 0 0 }
+</style>
+</head>
+<body>
+<header><a href="https://github.com/justahumanlovere">@justahumanlovere</a><h1>Research notes</h1></header>
+<main id="sites">
+<article><h2><a href="https://justahumanlovere.github.io/rust-darkvigil/">A Rust DLL in the SlippyNunchucks Indicators</a></h2>
+<p>A look inside a Rust implant, from its host checks and Chrome directory artifact to its network traffic and overlap with DarkVigil.</p></article>
+</main>
+<script>
+async function listProjectSites() {
+  const owner = 'justahumanlovere';
+  const listed = new Set(['rust-darkvigil', owner + '.github.io']);
+  for (let page = 1; ; page++) {
+    const response = await fetch('https://api.github.com/users/' + owner + '/repos?type=owner&per_page=100&page=' + page);
+    if (!response.ok) return;
+    const repos = await response.json();
+    for (const repo of repos) {
+      const name = repo.name.toLowerCase();
+      if (!repo.has_pages || listed.has(name)) continue;
+      const article = document.createElement('article');
+      const heading = document.createElement('h2');
+      const link = document.createElement('a');
+      link.href = 'https://' + owner + '.github.io/' + encodeURIComponent(repo.name) + '/';
+      link.textContent = repo.name;
+      heading.append(link);
+      article.append(heading);
+      if (repo.description) {
+        const summary = document.createElement('p');
+        summary.textContent = repo.description;
+        article.append(summary);
+      }
+      document.querySelector('#sites').append(article);
+      listed.add(name);
+    }
+    if (repos.length < 100) return;
+  }
+}
+listProjectSites().catch(() => {});
+</script>
+</body>
+</html>
